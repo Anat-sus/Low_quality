@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZapMind | Campus-Sync Predictor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #2f241f;
+      --orange: #ea580c;
+      --orange-dark: #9a3412;
+      --orange-soft: #fff1e6;
+      --cream: #fffaf5;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      background: #fff7ed;
+      color: var(--ink);
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #f1d4bf;
+      backdrop-filter: none;
+      box-shadow: 0 8px 24px rgba(99, 45, 18, .08);
+    }
+
+    body.embedded {
+      background: #fff7ed;
+    }
+
+    body.embedded > header,
+    body.embedded > footer {
+      display: none;
+    }
+
+    body.embedded > main {
+      max-width: none;
+      padding: 0;
+    }
+
+    body.embedded main > section:first-child {
+      margin-bottom: 1.5rem;
+      border-radius: 1rem;
+      background: linear-gradient(135deg, #7c2d12, #c2410c 58%, #f97316);
+      box-shadow: 0 8px 24px rgba(99, 45, 18, .08);
+    }
+
+    body.embedded main > section:first-child h2 {
+      font-size: 2rem;
+    }
+
+    body.embedded #emptyState,
+    body.embedded #resultSection {
+      border-color: #f1d4bf;
+    }
+
+    body.embedded article,
+    body.embedded #emptyState {
+      border-radius: 1rem;
+    }
+
+    body.embedded #analyzeButton {
+      color: var(--orange-dark);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+      <button id="backButton" class="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-indigo-600" type="button">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>กลับหน้าหลัก</span>
+      </button>
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-md shadow-indigo-200">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <div class="hidden sm:block">
+          <h1 class="text-lg font-bold leading-tight">ZapMind</h1>
+          <p class="text-xs text-slate-500">AI Restaurant Copilot</p>
+        </div>
+      </div>
+      <div class="w-24 sm:w-32"></div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+    <section class="mb-6 rounded-3xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-600 p-6 text-white shadow-xl shadow-indigo-100 sm:p-10">
+      <div class="max-w-3xl">
+        <div class="mb-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
+          <i class="fa-solid fa-calendar-days"></i>
+          Campus-Sync Predictor
+        </div>
+        <h2 class="text-3xl font-bold leading-tight sm:text-5xl">วางแผนร้านให้พร้อม<br class="sm:hidden"> ก่อนวันพรุ่งนี้</h2>
+        <p class="mt-4 text-sm leading-7 text-indigo-100 sm:text-base">วิเคราะห์สภาพอากาศ ปฏิทินมหาวิทยาลัย งานท้องถิ่น ยอดขาย และสต๊อก เพื่อช่วยวางแผนร้านได้แม่นยำขึ้น</p>
+        <button id="analyzeButton" class="mt-7 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-white px-5 py-3 font-semibold text-indigo-700 shadow-lg transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-75 sm:w-auto" type="button">
+          <i id="buttonIcon" class="fa-solid fa-wand-magic-sparkles"></i>
+          <span id="buttonText">วิเคราะห์ข้อมูลรายวันสำหรับพรุ่งนี้</span>
+        </button>
+      </div>
+    </section>
+
+    <div id="emptyState" class="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center shadow-sm">
+      <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-2xl text-indigo-600">
+        <i class="fa-solid fa-chart-line"></i>
+      </div>
+      <h3 class="mt-5 text-lg font-bold">พร้อมวิเคราะห์บริบทของร้าน</h3>
+      <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">กดปุ่มด้านบนเพื่อรับคำแนะนำด้านลูกค้า การจัดการร้าน เมนู และสต๊อกวัตถุดิบ</p>
+    </div>
+
+    <section id="resultSection" class="hidden space-y-5" aria-live="polite">
+      <div class="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
+        <article class="glass rounded-3xl border border-slate-200 p-6 shadow-sm sm:p-7">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600">AI Summary</p>
+              <h3 class="mt-2 text-xl font-bold">สรุปสถานการณ์รายวัน</h3>
+            </div>
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+              <i class="fa-solid fa-brain"></i>
+            </div>
+          </div>
+          <p id="summary" class="mt-5 text-sm leading-7 text-slate-600 sm:text-base"></p>
+        </article>
+
+        <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Customer Traffic</p>
+          <div class="mt-5 flex items-center gap-4">
+            <div id="trafficIcon" class="flex h-14 w-14 items-center justify-center rounded-2xl text-2xl"></div>
+            <div>
+              <p class="text-sm text-slate-500">คาดการณ์ปริมาณลูกค้า</p>
+              <span id="trafficBadge" class="mt-1 inline-flex rounded-full px-3 py-1 text-sm font-bold"></span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-2">
+        <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+          <div class="flex items-center gap-3">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600"><i class="fa-solid fa-people-group"></i></div>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Operations</p>
+              <h3 class="font-bold">คำแนะนำการจัดการร้าน</h3>
+            </div>
+          </div>
+          <p id="operations" class="mt-5 text-sm leading-7 text-slate-600"></p>
+        </article>
+
+        <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+          <div class="flex items-center gap-3">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-50 text-rose-600"><i class="fa-solid fa-boxes-stacked"></i></div>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Menu & Inventory</p>
+              <h3 class="font-bold">เมนูและวัตถุดิบ</h3>
+            </div>
+          </div>
+          <p id="inventory" class="mt-5 text-sm leading-7 text-slate-600"></p>
+        </article>
+      </div>
+
+      <div class="grid gap-5 lg:grid-cols-2">
+        <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+          <div class="flex items-center gap-3">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-yellow-50 text-yellow-600">
+              <i class="fa-solid fa-calendar-days"></i>
+            </div>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">University Calendar</p>
+              <h3 class="font-bold">วันสำคัญจากปฏิทินการศึกษา</h3>
+              <p class="mt-1 text-xs text-slate-500">ใช้วางแผนพนักงาน เมนู และวัตถุดิบล่วงหน้า</p>
+            </div>
+          </div>
+          <div id="universityCalendar" class="mt-5 divide-y divide-slate-100"></div>
+        </article>
+
+        <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+          <div class="flex items-center gap-3">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+              <i class="fa-solid fa-music"></i>
+            </div>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Local Events</p>
+              <h3 class="font-bold">ตารางอีเวนต์ท้องถิ่น</h3>
+            </div>
+          </div>
+          <div id="localEvents" class="mt-5 divide-y divide-slate-100"></div>
+        </article>
+      </div>
+
+      <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><i class="fa-solid fa-list-check"></i></div>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Next Steps</p>
+              <h3 class="font-bold">สิ่งที่ควรทำทันที</h3>
+            </div>
+          </div>
+          <span id="actionCount" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500"></span>
+        </div>
+        <ul id="actions" class="mt-5 space-y-3"></ul>
+      </article>
+    </section>
+  </main>
+
+  <footer class="mx-auto max-w-6xl px-4 pb-8 text-center text-xs text-slate-400 sm:px-6">
+    ZapMind ช่วยให้เจ้าของร้านตัดสินใจได้ดีขึ้นด้วยข้อมูล
+  </footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const isEmbedded = new URLSearchParams(window.location.search).get('embedded') === '1';
+    const analyzeButton = $('analyzeButton');
+
+    if (isEmbedded) {
+      document.body.classList.add('embedded');
+    }
+
+    const API_BASE_URL = window.location.protocol === 'file:'
+      ? 'http://localhost:3000'
+      : window.location.origin;
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function renderPrediction(data) {
+      const actions = Array.isArray(data.recommended_actions)
+        ? data.recommended_actions
+        : [];
+
+      $('summary').textContent = data.situation_summary || '-';
+      $('operations').textContent = data.operational_advice || '-';
+      $('inventory').textContent = data.menu_and_inventory_advice || '-';
+      $('actionCount').textContent = `${actions.length} รายการ`;
+
+      $('actions').innerHTML = actions.map((action) => `
+        <li class="flex items-start gap-3 rounded-2xl bg-slate-50 p-4 text-sm text-slate-700">
+          <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 border-emerald-500 text-emerald-600">
+            <i class="fa-solid fa-check text-[10px]"></i>
+          </span>
+          <span>${escapeHtml(action)}</span>
+        </li>
+      `).join('');
+
+      const trafficStyles = {
+        High: ['สูง (High)', 'bg-red-100 text-red-700', 'bg-red-50 text-red-600', 'fa-arrow-trend-up'],
+        Medium: ['ปานกลาง (Medium)', 'bg-yellow-100 text-yellow-700', 'bg-yellow-50 text-yellow-600', 'fa-minus'],
+        Low: ['ต่ำ (Low)', 'bg-green-100 text-green-700', 'bg-green-50 text-green-600', 'fa-arrow-trend-down']
+      };
+      const traffic = trafficStyles[data.customer_traffic_prediction] || trafficStyles.Medium;
+      $('trafficBadge').className = `mt-1 inline-flex rounded-full px-3 py-1 text-sm font-bold ${traffic[1]}`;
+      $('trafficBadge').textContent = traffic[0];
+      $('trafficIcon').className = `flex h-14 w-14 items-center justify-center rounded-2xl text-2xl ${traffic[2]}`;
+      $('trafficIcon').innerHTML = `<i class="fa-solid ${traffic[3]}"></i>`;
+    }
+
+    function renderCalendar(data) {
+      const universityCalendar = data.events || data.university_calendar || [];
+      const localEvents = data.local_events || [];
+      const eventDetails = {
+        midterm: {
+          title: 'ช่วงสอบกลางภาค',
+          icon: 'fa-pen-to-square',
+          tone: 'bg-amber-50 text-amber-700',
+          impact: 'ลูกค้ามักเพิ่มช่วงเช้า ก่อนสอบ ช่วงพัก และหลังสอบ',
+          advice: 'เตรียมเมนูทำเร็ว กาแฟ เครื่องดื่ม และเพิ่มพนักงานช่วงเร่งด่วน'
+        },
+        final: {
+          title: 'ช่วงสอบปลายภาค',
+          icon: 'fa-book-open',
+          tone: 'bg-red-50 text-red-700',
+          impact: 'มีโอกาสเกิดออเดอร์หนาแน่นและเดลิเวอรีช่วงอ่านหนังสือ',
+          advice: 'เพิ่มข้าวกล่อง เมนูอิ่มเร็ว เครื่องดื่ม และบรรจุภัณฑ์'
+        },
+        commencement: {
+          title: 'พิธีพระราชทานปริญญาบัตร',
+          icon: 'fa-graduation-cap',
+          tone: 'bg-violet-50 text-violet-700',
+          impact: 'บัณฑิตและครอบครัวทำให้จำนวนลูกค้าสูงกว่าวันปกติ',
+          advice: 'เพิ่มอาหารชุด โต๊ะบริการ พนักงาน และจุดรับอาหารกลับบ้าน'
+        }
+      };
+
+      function formatThaiDate(dateText) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateText || '')) return dateText || '-';
+        return new Intl.DateTimeFormat('th-TH', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        }).format(new Date(`${dateText}T00:00:00+07:00`));
+      }
+
+      function countDays(startDate, endDate) {
+        const start = new Date(`${startDate}T00:00:00+07:00`);
+        const end = new Date(`${endDate}T00:00:00+07:00`);
+        return Math.max(1, Math.round((end - start) / 86400000) + 1);
+      }
+
+      $('universityCalendar').className = 'mt-5 space-y-4';
+      $('universityCalendar').innerHTML = universityCalendar.length
+        ? universityCalendar.map((item) => {
+          const institution = item.institution || item.uni_name || 'มหาวิทยาลัย';
+          const type = item.event_type || item.event || '';
+          const details = eventDetails[type] || {
+            title: item.event || 'กิจกรรมมหาวิทยาลัย',
+            icon: 'fa-calendar-check',
+            tone: 'bg-blue-50 text-blue-700',
+            impact: 'อาจส่งผลต่อจำนวนลูกค้าในบริเวณมหาวิทยาลัย',
+            advice: 'ตรวจสอบกำลังคนและสต๊อกให้พร้อมก่อนวันกิจกรรม'
+          };
+          const startDate = item.start_date || '';
+          const endDate = item.end_date || startDate;
+          const duration = startDate && endDate ? countDays(startDate, endDate) : null;
+
+          return `
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div class="flex min-w-0 items-start gap-3">
+                  <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${details.tone}">
+                    <i class="fa-solid ${details.icon}"></i>
+                  </div>
+                  <div>
+                    <p class="text-base font-bold text-slate-900">${escapeHtml(details.title)}</p>
+                    <p class="mt-1 text-sm font-medium text-slate-600">${escapeHtml(institution)}</p>
+                  </div>
+                </div>
+                ${duration ? `<span class="w-fit rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-600 shadow-sm">${duration} วัน</span>` : ''}
+              </div>
+              <div class="mt-4 rounded-xl bg-white p-3 text-sm text-slate-700">
+                <p class="font-semibold"><i class="fa-regular fa-calendar mr-2 text-orange-600"></i>${escapeHtml(formatThaiDate(startDate))}${endDate !== startDate ? ` ถึง ${escapeHtml(formatThaiDate(endDate))}` : ''}</p>
+              </div>
+              <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                <div class="rounded-xl bg-white p-3">
+                  <p class="text-xs font-bold uppercase tracking-wide text-slate-400">ผลต่อร้าน</p>
+                  <p class="mt-1 text-sm leading-6 text-slate-700">${escapeHtml(details.impact)}</p>
+                </div>
+                <div class="rounded-xl bg-orange-50 p-3">
+                  <p class="text-xs font-bold uppercase tracking-wide text-orange-600">ร้านควรเตรียมอะไร</p>
+                  <p class="mt-1 text-sm leading-6 text-slate-700">${escapeHtml(details.advice)}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')
+        : '<div class="rounded-2xl bg-slate-50 p-5 text-sm text-slate-500">ยังไม่มีวันสำคัญในปฏิทินสำหรับช่วงนี้ ร้านสามารถใช้แผนพนักงานและสต๊อกตามวันปกติได้</div>';
+
+      $('localEvents').innerHTML = localEvents.length
+        ? localEvents.map((item) => `
+          <div class="py-4">
+            <p class="font-semibold text-slate-800">${escapeHtml(item.event || 'อีเวนต์ท้องถิ่น')}</p>
+            <div class="mt-2 space-y-1 text-xs text-slate-500">
+              <p><i class="fa-regular fa-calendar mr-1 text-violet-500"></i>${escapeHtml(item.date || '')} · ${escapeHtml(item.time || '')}</p>
+              <p><i class="fa-solid fa-location-dot mr-1 text-violet-500"></i>${escapeHtml(item.location || '')}</p>
+            </div>
+          </div>
+        `).join('')
+        : '<p class="py-4 text-sm text-slate-400">ยังไม่มีอีเวนต์ท้องถิ่น</p>';
+    }
+
+    function renderPredictionAndCalendar(data, calendarData) {
+      renderPrediction(data);
+      renderCalendar(calendarData);
+    }
+
+    async function fetchCalendarContext() {
+      const response = await fetch(`${API_BASE_URL}/api/calendar/active-events`);
+
+      if (!response.ok) {
+        throw new Error(`Calendar API failed: ${response.status}`);
+      }
+
+      return response.json();
+    }
+
+    function renderPredictionLegacy(data) {
+      const actions = Array.isArray(data.recommended_actions)
+        ? data.recommended_actions
+        : [];
+
+      $('summary').textContent = data.situation_summary || '-';
+      $('operations').textContent = data.operational_advice || '-';
+      $('inventory').textContent = data.menu_and_inventory_advice || '-';
+      $('actionCount').textContent = `${actions.length} รายการ`;
+
+      $('universityCalendar').innerHTML = data.university_calendar.map((item) => {
+        const institutionClass = item.institution === 'มมส.'
+          ? 'bg-yellow-100 text-yellow-700'
+          : 'bg-green-100 text-green-700';
+
+        return `
+          <div class="flex flex-col gap-2 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-800">${item.event}</p>
+              <p class="mt-1 text-xs text-slate-500"><i class="fa-regular fa-calendar mr-1"></i>${item.date}</p>
+            </div>
+            <span class="w-fit rounded-full px-2.5 py-1 text-xs font-semibold ${institutionClass}">${item.institution}</span>
+          </div>
+        `;
+      }).join('');
+
+      $('localEvents').innerHTML = data.local_events.map((item) => `
+        <div class="py-4">
+          <p class="font-semibold text-slate-800">${item.event}</p>
+          <div class="mt-2 space-y-1 text-xs text-slate-500">
+            <p><i class="fa-regular fa-calendar mr-1 text-violet-500"></i>${item.date} · ${item.time}</p>
+            <p><i class="fa-solid fa-location-dot mr-1 text-violet-500"></i>${item.location}</p>
+          </div>
+        </div>
+      `).join('');
+
+      const trafficStyles = {
+        High: {
+          label: 'สูง (High)',
+          badge: 'bg-red-100 text-red-700',
+          icon: 'fa-arrow-trend-up',
+          iconBg: 'bg-red-50 text-red-600'
+        },
+        Medium: {
+          label: 'ปานกลาง (Medium)',
+          badge: 'bg-yellow-100 text-yellow-700',
+          icon: 'fa-minus',
+          iconBg: 'bg-yellow-50 text-yellow-600'
+        },
+        Low: {
+          label: 'ต่ำ (Low)',
+          badge: 'bg-green-100 text-green-700',
+          icon: 'fa-arrow-trend-down',
+          iconBg: 'bg-green-50 text-green-600'
+        }
+      };
+
+      const style = trafficStyles[data.customer_traffic_prediction] || trafficStyles.Medium;
+      $('trafficBadge').className = `mt-1 inline-flex rounded-full px-3 py-1 text-sm font-bold ${style.badge}`;
+      $('trafficBadge').textContent = style.label;
+      $('trafficIcon').className = `flex h-14 w-14 items-center justify-center rounded-2xl text-2xl ${style.iconBg}`;
+      $('trafficIcon').innerHTML = `<i class="fa-solid ${style.icon}"></i>`;
+
+      $('actions').innerHTML = data.recommended_actions.map((action) => `
+        <li class="flex items-start gap-3 rounded-2xl bg-slate-50 p-4 text-sm text-slate-700">
+          <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 border-emerald-500 text-emerald-600">
+            <i class="fa-solid fa-check text-[10px]"></i>
+          </span>
+          <span>${action}</span>
+        </li>
+      `).join('');
+    }
+
+    analyzeButton.addEventListener('click', async () => {
+      analyzeButton.disabled = true;
+      $('buttonIcon').className = 'fa-solid fa-spinner fa-spin';
+      $('buttonText').textContent = 'กำลังอ่านปฏิทิน มมส. และวิเคราะห์...';
+      $('emptyState').querySelectorAll('.fetch-error').forEach((element) => element.remove());
+
+      try {
+        const calendarData = await fetchCalendarContext();
+        const predictionData = await analyzeWithCalendarContext(calendarData);
+        renderPredictionAndCalendar(predictionData, calendarData);
+        $('emptyState').classList.add('hidden');
+        $('resultSection').classList.remove('hidden');
+      } catch (error) {
+        console.error('Error fetching data:', error);
+        const errorMessage = document.createElement('p');
+        errorMessage.className = 'fetch-error mt-4 text-sm text-red-600';
+        errorMessage.textContent = 'ไม่สามารถอ่านปฏิทิน มมส. ได้ กรุณาตรวจสอบ Backend, GEMINI_API_KEY และไฟล์ calendarMSU3.jpg';
+        $('emptyState').appendChild(errorMessage);
+      } finally {
+        analyzeButton.disabled = false;
+        $('buttonIcon').className = 'fa-solid fa-rotate';
+        $('buttonText').textContent = 'วิเคราะห์ข้อมูลอีกครั้ง';
+      }
+    });
+
+    async function analyzeWithCalendarContext(calendarData) {
+      const events = Array.isArray(calendarData.events)
+        ? calendarData.events
+        : Array.isArray(calendarData.university_calendar)
+          ? calendarData.university_calendar
+          : [];
+      const context = events.map((event) => {
+        const name = event.event || event.event_type || 'กิจกรรมมหาวิทยาลัย';
+        const date = event.date || `${event.start_date || ''} - ${event.end_date || ''}`;
+        const institution = event.institution || event.uni_name || 'มหาวิทยาลัย';
+        return `${name} | ${date} | ${institution}`;
+      }).join('\\n');
+
+      const targetDate = new Date();
+      targetDate.setDate(targetDate.getDate() + 1);
+      const targetDateText = [
+        targetDate.getFullYear(),
+        String(targetDate.getMonth() + 1).padStart(2, '0'),
+        String(targetDate.getDate()).padStart(2, '0')
+      ].join('-');
+      const response = await fetch(`${API_BASE_URL}/api/v1/predict-demand`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          target_date: targetDateText,
+          calendar_events: events,
+          calendar_context: context
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`Calendar analysis failed: ${response.status}`);
+      }
+
+      return response.json();
+    }
+
+    $('backButton').addEventListener('click', () => {
+      if (isEmbedded) {
+        window.parent.postMessage({ type: 'show-overview' }, window.location.origin);
+        return;
+      }
+
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>

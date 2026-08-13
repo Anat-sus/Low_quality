@@ -1,0 +1,41 @@
+◇ injected env (5) from .env // tip: ⌘ override existing { override: true }
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+ZapMind calendar pipeline scheduled for 03:00 on day 1 of every month.
+[
+  {
+    "uni_name": "มมส.",
+    "event_type": "midterm",
+    "start_date": "2026-08-19",
+    "end_date": "2026-08-31"
+  },
+  {
+    "uni_name": "มมส.",
+    "event_type": "final",
+    "start_date": "2026-10-19",
+    "end_date": "2026-11-01"
+  },
+  {
+    "uni_name": "มมส.",
+    "event_type": "midterm",
+    "start_date": "2027-01-11",
+    "end_date": "2027-01-24"
+  },
+  {
+    "uni_name": "มมส.",
+    "event_type": "final",
+    "start_date": "2027-03-15",
+    "end_date": "2027-03-28"
+  },
+  {
+    "uni_name": "มมส.",
+    "event_type": "midterm",
+    "start_date": "2027-05-15",
+    "end_date": "2027-05-16"
+  },
+  {
+    "uni_name": "มมส.",
+    "event_type": "final",
+    "start_date": "2027-06-12",
+    "end_date": "2027-06-13"
+  }
+]
