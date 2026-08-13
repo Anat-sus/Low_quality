@@ -68,6 +68,7 @@
         <div class="px-4 pt-8"><p class="px-3 text-xs font-semibold uppercase tracking-wider text-black/35">เมนูหลัก</p><nav class="mt-3 space-y-1">
           <button class="nav-link active flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold" data-view="overview">⌂ <span>ภาพรวมร้าน</span></button>
           <button class="nav-link flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-black/60 hover:bg-orangeSoft" data-view="inventory">▦ <span>สต๊อกวัตถุดิบ</span></button>
+          <button class="nav-link flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-black/60 hover:bg-orangeSoft" data-view="smart-basket">🛒 <span>ตะกร้าอัจฉริยะ</span></button>
           <button class="nav-link flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-black/60 hover:bg-orangeSoft" data-view="orders">☷ <span>ออเดอร์วันนี้</span></button>
           <button class="nav-link flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-black/60 hover:bg-orangeSoft" data-view="insights">◒ <span>วิเคราะห์เมนู</span></button>
         </nav></div>
@@ -105,7 +106,8 @@
           </div>
         </section>
 
-        <section id="inventory" class="view hidden space-y-6"><div><h1 class="display text-4xl font-bold">สต๊อกวัตถุดิบ</h1><p class="mt-2 text-black/55">จัดการของเข้าร้านและตรวจสอบวัตถุดิบได้ง่าย</p></div><div class="grid gap-4 md:grid-cols-3"><div class="rounded-2xl bg-white p-6 shadow-card"><p class="text-sm text-black/50">วัตถุดิบทั้งหมด</p><b class="display mt-3 block text-4xl">38</b><span class="text-sm text-black/45">รายการ</span></div><div class="soft-gradient rounded-2xl p-6 shadow-card"><p class="text-sm">ต้องเติมวันนี้</p><b class="display mt-3 block text-4xl text-orangeDark">6</b><span class="text-sm">รายการ</span></div><div class="orange-gradient rounded-2xl p-6 text-white shadow-card"><p class="text-sm text-white/75">ใกล้หมดอายุ</p><b class="display mt-3 block text-4xl">2</b><span class="text-sm text-white/75">รายการ</span></div></div><div class="rounded-2xl bg-white p-6 shadow-card"><div class="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><h2 class="text-xl font-bold">รายการวัตถุดิบ</h2><button id="voiceInventory" class="rounded-xl bg-orange px-4 py-2 text-sm font-semibold text-white">🎙 บันทึกด้วยเสียง</button></div><div id="inventoryTable" class="divide-y divide-black/10"></div></div></section>
+        <section id="smart-basket" class="view hidden space-y-6"><div><h1 class="display text-4xl font-bold">ตะกร้าอัจฉริยะ</h1><p class="mt-2 text-black/55">รายการวัตถุดิบที่ควรซื้อวันนี้จากสต๊อกปัจจุบัน</p></div><div id="smart-basket-container"></div></section>
+        <section id="inventory" class="view hidden space-y-6"><div><h1 class="display text-4xl font-bold">สต๊อกวัตถุดิบ</h1><p class="mt-2 text-black/55">จัดการของเข้าร้านและตรวจสอบวัตถุดิบได้ง่าย</p></div><div class="grid gap-4 md:grid-cols-3"><div class="rounded-2xl bg-white p-6 shadow-card"><p class="text-sm text-black/50">วัตถุดิบทั้งหมด</p><b class="display mt-3 block text-4xl">38</b><span class="text-sm text-black/45">รายการ</span></div><div class="soft-gradient rounded-2xl p-6 shadow-card"><p class="text-sm">ต้องเติมวันนี้</p><b class="display mt-3 block text-4xl text-orangeDark">6</b><span class="text-sm">รายการ</span></div><div class="orange-gradient rounded-2xl p-6 text-white shadow-card"><p class="text-sm text-white/75">ใกล้หมดอายุ</p><b class="display mt-3 block text-4xl">2</b><span class="text-sm text-white/75">รายการ</span></div></div><div class="rounded-2xl bg-white p-6 shadow-card"><div class="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><h2 class="text-xl font-bold">รายการวัตถุดิบ</h2><div class="flex flex-wrap gap-2"><button id="overstockButton" type="button" class="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700">⚠ ดูสต๊อกค้างเกินเกณฑ์</button><button id="voiceInventory" type="button" class="rounded-xl bg-orange px-4 py-2 text-sm font-semibold text-white">🎙 บันทึกด้วยเสียง</button><button id="snapInventory" type="button" class="rounded-xl border border-orange bg-orangeSoft px-4 py-2 text-sm font-semibold text-orangeDark">📷 อัปโหลดใบเสร็จ</button></div></div><div id="overstockPanel" class="mb-5 hidden rounded-xl border-2 border-red-200 bg-red-50 p-4 text-sm text-red-900"></div><div id="inventoryTable" class="divide-y divide-black/10"></div></div></section>
         <section id="orders" class="view hidden space-y-6"><div><h1 class="display text-4xl font-bold">ออเดอร์วันนี้</h1><p class="mt-2 text-black/55">ติดตามคำสั่งซื้อแบบเรียลไทม์</p></div><div class="rounded-2xl bg-white p-6 shadow-card"><div class="mb-5 flex flex-wrap gap-2"><button class="rounded-xl bg-orange px-4 py-2 text-sm text-white">ทั้งหมด 126</button><button class="rounded-xl bg-black/5 px-4 py-2 text-sm">กำลังทำ 8</button><button class="rounded-xl bg-black/5 px-4 py-2 text-sm">เสร็จแล้ว 118</button></div><div class="space-y-3" id="orderList"></div></div></section>
         <section id="insights" class="view hidden space-y-6"><div><h1 class="display text-4xl font-bold">วิเคราะห์เมนู</h1><p class="mt-2 text-black/55">ใช้ข้อมูลช่วยตัดสินใจเรื่องเมนูและกำไร</p></div><div class="grid gap-4 md:grid-cols-3"><div class="rounded-2xl bg-green-50 p-6 shadow-card"><p class="text-sm">ดาวรุ่ง</p><b class="mt-3 block text-2xl">กะเพราหมูกรอบ</b><span class="text-sm text-green">ขายดี • กำไรสูง</span></div><div class="soft-gradient rounded-2xl p-6 shadow-card"><p class="text-sm">ควรทำเซ็ต</p><b class="mt-3 block text-2xl">ชาไทย + ของทอด</b><span class="text-sm">เพิ่มยอดต่อบิลได้ 18%</span></div><div class="rounded-2xl bg-white p-6 shadow-card"><p class="text-sm text-black/50">ควรทบทวน</p><b class="mt-3 block text-2xl">ข้าวผัดปู</b><span class="text-sm text-orange">ยอดขายลดลง 12%</span></div></div><div class="rounded-2xl bg-white p-7 shadow-card"><h2 class="text-xl font-bold">คำแนะนำจาก ZapMind</h2><div class="mt-5 grid gap-4 sm:grid-cols-2"><div class="rounded-xl bg-orangeSoft p-5"><span class="text-2xl">💡</span><p class="mt-3 text-sm leading-6">เพิ่มป้าย “เมนูฮิตของนิสิต” ให้กะเพราหมูกรอบบริเวณหน้าเคาน์เตอร์</p></div><div class="rounded-xl bg-orangeSoft p-5"><span class="text-2xl">📣</span><p class="mt-3 text-sm leading-6">ช่วง 21:00 น. ลองทำ Flash Sale ของทอด เพื่อลดวัตถุดิบค้าง</p></div></div></div></section>
       </div>
@@ -120,7 +122,60 @@
   <!-- ต้องเปิดผ่าน local server เช่น VSCode Live Server ไม่ใช่ file:// เพื่อให้ fetch ../data/stock-inventory.json ทำงาน -->
   <div id="root"></div>
   <script type="text/babel" src="VoiceToInventory.js"></script>
+  <script type="module" src="smartBasket.js"></script>
+  <script type="module" src="visionToInventory.js"></script>
   <script type="text/babel" src="app.js"></script>
+  <script>
+    // ระบบสลับหน้าเมนูหลักแบบ vanilla JavaScript
+    document.addEventListener('DOMContentLoaded', () => {
+      const overstockButton = document.getElementById('overstockButton');
+      const overstockPanel = document.getElementById('overstockPanel');
+      const snapInventory = document.getElementById('snapInventory');
+      if (snapInventory) {
+        snapInventory.addEventListener('click', async () => {
+          try {
+            await window.VisionToInventory?.snapAndGo();
+          } catch (error) {
+            console.error('Snap & Go ไม่สำเร็จ:', error);
+          }
+        });
+      }
+      const voiceInventory = document.getElementById('voiceInventory');
+      if (voiceInventory) {
+        voiceInventory.addEventListener('click', () => {
+          window.dispatchEvent(new CustomEvent('open-voice-inventory'));
+        });
+      }
+      if (overstockButton && overstockPanel) {
+        overstockButton.addEventListener('click', async () => {
+          const { loadStock } = await import('./stockManager.js');
+          const { showOverstockAlerts } = await import('./stockAlert.js');
+          const stock = await loadStock();
+          const items = stock.items.filter((item) => Number(item.quantity) > 0 && Number(item.expiryDays) <= 7 && (Number(item.quantity) >= Math.max(Number(item.minThreshold) || 0, 1) || Number(item.expiryDays) <= 2));
+          overstockPanel.classList.toggle('hidden');
+          if (overstockPanel.classList.contains('hidden')) return;
+          overstockPanel.innerHTML = items.length
+            ? `<b>รายการที่ควรรีบระบาย</b><div class="mt-3 space-y-2">${items.map((item) => `<div class="border-l-4 border-red-700 bg-white p-3">${item.name} เหลือ ${item.quantity} ${item.unit} — ใกล้หมดอายุใน ${item.expiryDays} วัน</div>`).join('')}</div>`
+            : '<b>ไม่พบสต๊อกค้างเกินเกณฑ์ในขณะนี้</b>';
+          showOverstockAlerts({ items: [] });
+        });
+      }
+      document.querySelectorAll('[data-view]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const target = button.dataset.view;
+          document.querySelectorAll('.view').forEach((view) => {
+            view.classList.toggle('hidden', view.id !== target);
+          });
+          document.querySelectorAll('.nav-link').forEach((link) => {
+            link.classList.toggle('active', link === button);
+          });
+          if (target === 'smart-basket' && window.initSmartBasket) {
+            window.initSmartBasket();
+          }
+        });
+      });
+    });
+  </script>
   <script>
     window.addEventListener('error', (event) => {
       console.error('App error:', event.error || event.message);

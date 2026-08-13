@@ -115,6 +115,9 @@ function VoiceToInventory({ onSave }) {
   useEffect(() => {
     const open = () => {
       setError('');
+      setTranscript('');
+      setItems([]);
+      setParsedItems([]);
       setManualMode(false);
       setIsOpen(true);
     };
@@ -337,9 +340,6 @@ function VoiceToInventory({ onSave }) {
                       🎙 ลองพูดใหม่
                     </button>
                     <button type="button" disabled={loading} onClick={() => processText(transcript)} style={{ display: 'inline-block', visibility: 'visible', opacity: 1, backgroundColor: '#ea580c', color: '#ffffff', border: 'none', borderRadius: '12px', padding: '12px 16px', fontSize: '14px', fontWeight: '600' }}>แยกรายการ</button>
-                    <button type="button" disabled={loading} onClick={saveItems} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', backgroundColor: '#15803d', color: '#ffffff', border: '0', borderRadius: '12px', padding: '12px 16px', fontSize: '14px', fontWeight: '600' }}>
-                      อัปเดต
-                    </button>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2">{DEMO_SENTENCES.map((sentence) => <button type="button" key={sentence} onClick={() => setTranscript(sentence)} className="rounded-full bg-black/5 px-3 py-2 text-xs hover:bg-orange-100">{sentence}</button>)}</div>
                 </div>

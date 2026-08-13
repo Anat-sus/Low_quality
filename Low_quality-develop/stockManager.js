@@ -1,13 +1,16 @@
 const STORAGE_KEY = 'stockInventory';
 
 // ต้องเปิดผ่าน local server เช่น VSCode Live Server เพราะ fetch จะถูก CORS บล็อกเมื่อใช้ file://
-export async function loadStock() {
+export async function loadStock({ forceFresh = false } = {}) {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) return JSON.parse(saved);
+    // ใช้ไฟล์ JSON เป็นแหล่งข้อมูลตั้งต้นเมื่อขอโหลดใหม่ เพื่อให้รายการล่าสุดแสดงจริง
+    if (!forceFresh) {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    }
 
     // index.html อยู่ใน Low_quality-develop จึงย้อนออกหนึ่งชั้นไปยัง data
-    const response = await fetch('../data/stock-inventory.json');
+    const response = await fetch(`../data/stock-inventory.json? t=${Date.now()}`.replace('? ', '?'));
     if (!response.ok) throw new Error(`โหลดไฟล์สต๊อกไม่สำเร็จ (${response.status})`);
     const stock = await response.json();
     saveStock(stock);
