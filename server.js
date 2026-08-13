@@ -25,6 +25,9 @@ app.use((req, res, next) => {
   next();
 });
 app.use(express.static(publicDirectory));
+app.get('/', (_req, res) => {
+  res.sendFile(path.join(publicDirectory, 'index.html'));
+});
 
 function formatEvents(events, source) {
   return events.map((item) => ({
@@ -298,7 +301,7 @@ app.post('/api/menu/analyze-upload', async (req, res) => {
   }
 });
 
-app.get('/api/orders/today', async (_req, res) => {
+async function getTodaySales(_req, res) {
   try {
     const orders = await all(`
       SELECT id, menu_name, quantity, unit_price, unit_cost, sold_at
@@ -315,6 +318,7 @@ app.get('/api/orders/today', async (_req, res) => {
 
     res.status(200).json({
       orders,
+      sales: orders,
       summary: {
         ...summary,
         profit: summary.sales - summary.cost,
@@ -322,15 +326,18 @@ app.get('/api/orders/today', async (_req, res) => {
       }
     });
   } catch (error) {
-    console.error('Today orders query failed:', error);
+    console.error('Today sales query failed:', error);
     res.status(500).json({
-      error: 'ORDERS_QUERY_FAILED',
+      error: 'SALES_QUERY_FAILED',
       message: 'ไม่สามารถโหลดข้อมูลการขายวันนี้ได้'
     });
   }
-});
+}
 
-app.post('/api/orders', async (req, res) => {
+app.get('/api/orders/today', getTodaySales);
+app.get('/api/sales', getTodaySales);
+
+async function createSale(req, res) {
   try {
     const menuName = String(req.body?.menu_name || '').trim();
     const quantity = Number(req.body?.quantity);
@@ -375,7 +382,10 @@ app.post('/api/orders', async (req, res) => {
       message: 'ไม่สามารถบันทึกข้อมูลการขายได้'
     });
   }
-});
+}
+
+app.post('/api/orders', createSale);
+app.post('/api/sales', createSale);
 
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 

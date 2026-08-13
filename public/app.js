@@ -136,9 +136,14 @@ async function loadTodayOrders() {
 }
 
 function switchView(view) {
+  const overviewContainer = $('#overview-view');
+  const calendarContainer = $('#calendar-view');
   const isCalendar = view === 'calendar';
-  $('#overview-view').classList.toggle('hidden', isCalendar);
-  $('#calendar-view').classList.toggle('hidden', !isCalendar);
+
+  if (!overviewContainer || !calendarContainer) return;
+
+  overviewContainer.classList.toggle('hidden', isCalendar);
+  calendarContainer.classList.toggle('hidden', !isCalendar);
 
   if (!isCalendar) {
     $$('.view').forEach((section) => {
@@ -153,7 +158,10 @@ function switchView(view) {
 
   if (isCalendar) {
     const calendarFrame = $('#calendarFrame');
-    calendarFrame.src = calendarFrame.dataset.src;
+
+    if (calendarFrame && calendarFrame.src !== new URL(calendarFrame.dataset.src, window.location.href).href) {
+      calendarFrame.src = calendarFrame.dataset.src;
+    }
   }
 }
 
