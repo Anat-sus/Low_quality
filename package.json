@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "pipeline": "node cron.js"
+    "pipeline": "node src/jobs/runCalendarPipeline.js"
   },
   "dependencies": {
     "@google/genai": "^0.14.1",

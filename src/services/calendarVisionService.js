@@ -3,7 +3,7 @@ require('dotenv').config();
 const fs = require('fs/promises');
 const path = require('path');
 const { GoogleGenAI } = require('@google/genai');
-const { run } = require('./db');
+const { run } = require('../config/db');
 
 const VISION_SYSTEM_PROMPT = "You are an academic calendar parser. Read the university calendar image and extract key events like Midterm Exams, Final Exams, and Commencement Day. Return ONLY a valid JSON array of objects with keys: uni_name (string, e.g., 'มมส.' or 'ราชภัฏฯ'), event_type (string, e.g., 'midterm', 'final', 'commencement'), start_date (YYYY-MM-DD), end_date (YYYY-MM-DD).";
 
