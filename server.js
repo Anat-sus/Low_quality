@@ -2,19 +2,29 @@ require('dotenv').config();
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
-const { all } = require('./db');
-const { processCalendarImage } = require('./visionPipeline');
-require('./cron');
+const { all, run } = require('./src/config/db');
+const { processCalendarImage } = require('./src/services/calendarVisionService');
+const { analyzeMenuData, analyzeMenuImage } = require('./src/services/menuVisionService');
+require('./src/services/calendarCronService');
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const msuCalendarImage = path.join(__dirname, 'calendarMSU3.jpg');
+const publicDirectory = path.join(__dirname, 'public');
+const msuCalendarImage = path.join(publicDirectory, 'calendarMSU3.jpg');
+const restaurantMenuImage = path.join(publicDirectory, 'menu.jpg');
+let menuAnalysisCache = null;
 let calendarRefreshPromise = null;
 let lastCalendarRefreshAt = 0;
 
 app.use(cors());
-app.use(express.json({ limit: '2mb' }));
-app.use(express.static(__dirname));
+app.use(express.json({ limit: '15mb' }));
+app.use((req, res, next) => {
+  if (req.path === '/app.js' || req.path === '/index.html') {
+    res.set('Cache-Control', 'no-store');
+  }
+  next();
+});
+app.use(express.static(publicDirectory));
 
 function formatEvents(events, source) {
   return events.map((item) => ({
@@ -223,6 +233,146 @@ app.post('/api/calendar/refresh-from-image', async (_req, res) => {
     res.status(500).json({
       error: 'CALENDAR_IMAGE_ANALYSIS_FAILED',
       message: error.message
+    });
+  }
+});
+
+function sendMenuAnalysis(res, analysis, source) {
+  const menuCount = analysis.categories.reduce((total, category) => {
+    return total + category.items.length;
+  }, 0);
+
+  res.status(200).json({
+    ...analysis,
+    menu_count: menuCount,
+    category_count: analysis.categories.length,
+    source
+  });
+}
+
+app.get('/api/menu/analyze', async (req, res) => {
+  try {
+    const forceRefresh = req.query.refresh === '1';
+
+    if (!menuAnalysisCache || forceRefresh) {
+      menuAnalysisCache = await analyzeMenuImage(restaurantMenuImage);
+    }
+
+    sendMenuAnalysis(res, menuAnalysisCache, 'menu.jpg');
+  } catch (error) {
+    console.error('Menu image analysis failed:', error.message);
+    res.status(500).json({
+      error: 'MENU_IMAGE_ANALYSIS_FAILED',
+      message: error.message
+    });
+  }
+});
+
+app.post('/api/menu/analyze-upload', async (req, res) => {
+  try {
+    const { image, mime_type: mimeType = 'image/jpeg', file_name: fileName = 'uploaded-menu' } = req.body || {};
+
+    if (!/^image\/(jpeg|png|webp)$/.test(mimeType)) {
+      return res.status(400).json({
+        error: 'UNSUPPORTED_IMAGE_TYPE',
+        message: 'รองรับเฉพาะไฟล์ JPG, PNG และ WEBP'
+      });
+    }
+
+    if (!image || typeof image !== 'string') {
+      return res.status(400).json({
+        error: 'IMAGE_REQUIRED',
+        message: 'กรุณาเลือกรูปภาพเมนู'
+      });
+    }
+
+    const analysis = await analyzeMenuData(image, mimeType);
+    menuAnalysisCache = analysis;
+    sendMenuAnalysis(res, analysis, fileName);
+  } catch (error) {
+    console.error('Uploaded menu image analysis failed:', error.message);
+    res.status(500).json({
+      error: 'MENU_IMAGE_ANALYSIS_FAILED',
+      message: error.message
+    });
+  }
+});
+
+app.get('/api/orders/today', async (_req, res) => {
+  try {
+    const orders = await all(`
+      SELECT id, menu_name, quantity, unit_price, unit_cost, sold_at
+      FROM sales_orders
+      WHERE date(sold_at) = date('now', 'localtime')
+      ORDER BY sold_at DESC, id DESC
+    `);
+    const summary = orders.reduce((result, order) => {
+      result.sales += order.quantity * order.unit_price;
+      result.cost += order.quantity * order.unit_cost;
+      result.item_count += order.quantity;
+      return result;
+    }, { sales: 0, cost: 0, item_count: 0 });
+
+    res.status(200).json({
+      orders,
+      summary: {
+        ...summary,
+        profit: summary.sales - summary.cost,
+        order_count: orders.length
+      }
+    });
+  } catch (error) {
+    console.error('Today orders query failed:', error);
+    res.status(500).json({
+      error: 'ORDERS_QUERY_FAILED',
+      message: 'ไม่สามารถโหลดข้อมูลการขายวันนี้ได้'
+    });
+  }
+});
+
+app.post('/api/orders', async (req, res) => {
+  try {
+    const menuName = String(req.body?.menu_name || '').trim();
+    const quantity = Number(req.body?.quantity);
+    const unitPrice = Number(req.body?.unit_price);
+    const analyzedMenu = menuAnalysisCache?.categories
+      ?.flatMap((category) => category.items)
+      .find((item) => item.name === menuName);
+
+    if (!menuName || menuName.length > 120) {
+      return res.status(400).json({ message: 'กรุณาเลือกเมนูที่ขาย' });
+    }
+
+    if (!analyzedMenu) {
+      return res.status(400).json({
+        message: 'เมนูนี้ไม่มีอยู่ในข้อมูลหน้าวิเคราะห์เมนู กรุณาเลือกเมนูจากรายการ'
+      });
+    }
+
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      return res.status(400).json({ message: 'จำนวนที่ขายต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป' });
+    }
+
+    if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+      return res.status(400).json({ message: 'ราคาขายต้องเป็นตัวเลขตั้งแต่ 0 ขึ้นไป' });
+    }
+
+    const result = await run(`
+      INSERT INTO sales_orders (menu_name, quantity, unit_price, unit_cost)
+      VALUES (?, ?, ?, 0)
+    `, [menuName, quantity, unitPrice]);
+
+    res.status(201).json({
+      id: result.lastID,
+      menu_name: menuName,
+      quantity,
+      unit_price: unitPrice
+    });
+  } catch (error) {
+    console.error('Order creation failed:', error);
+    res.status(500).json({
+      error: 'ORDER_CREATE_FAILED',
+      message: 'ไม่สามารถบันทึกข้อมูลการขายได้'
     });
   }
 });

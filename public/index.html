@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZapMind | ระบบจัดการร้านอาหาร</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#2f241f',
+            orange: '#ea580c',
+            orangeDark: '#9a3412',
+            orangeSoft: '#fff1e6',
+            cream: '#fffaf5',
+            green: '#15803d'
+          },
+          boxShadow: {
+            card: '0 8px 24px rgba(99, 45, 18, .08)'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: 'IBM Plex Sans Thai', sans-serif; }
+    .display { font-family: 'Space Grotesk', 'IBM Plex Sans Thai', sans-serif; }
+    button, select { min-height: 44px; }
+    .nav-link.active { color: #9a3412; background: #fed7aa; border-right: 3px solid #ea580c; }
+    .orange-gradient { background: linear-gradient(135deg, #7c2d12, #c2410c 58%, #f97316); }
+    .soft-gradient { background: linear-gradient(135deg, #fffaf5, #fed7aa); }
+    .text-muted { color: #63544d; }
+    .card-outline { border: 1px solid #f1d4bf; }
+    .ai-fab { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 40; }
+    @media (min-width: 1024px) { .ai-fab { right: 2rem; bottom: 2rem; } }
+    .mobile-nav { scrollbar-width: none; }
+    .mobile-nav::-webkit-scrollbar { display: none; }
+    .upload-zone:focus-within { border-color: #ea580c; box-shadow: 0 0 0 4px rgba(234, 88, 12, .12); }
+    .upload-zone.is-dragging { border-color: #ea580c; background: #fff7ed; box-shadow: 0 0 0 4px rgba(234, 88, 12, .12); }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .details-arrow { transform: rotate(180deg); }
+    button:disabled { cursor: not-allowed; opacity: .6; }
+    @media (max-width: 640px) { h1 { line-height: 1.2; } }
+  </style>
+</head>
+<body class="bg-cream text-ink antialiased">
+  <div class="min-h-screen lg:flex">
+    <aside class="hidden w-64 flex-col justify-between border-r border-orange/10 bg-white lg:flex">
+      <div>
+        <div class="flex items-center gap-3 border-b border-black/5 px-6 py-6">
+          <div class="grid h-11 w-11 place-items-center rounded-2xl bg-orange text-2xl text-white">🍜</div>
+          <div><div class="display text-xl font-bold">ZapMind</div><div class="text-xs text-black/45">ระบบจัดการร้านอาหาร</div></div>
+        </div>
+        <div class="px-4 pt-8"><p class="px-3 text-xs font-semibold uppercase tracking-wider text-black/35">เมนูหลัก</p><nav class="mt-3 space-y-1">
+          <button class="nav-link active flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold" data-view="overview">⌂ <span>ภาพรวมร้าน</span></button>
+          <button class="nav-link flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-black/60 hover:bg-orangeSoft" data-view="inventory">▦ <span>สต๊อกวัตถุดิบ</span></button>
+          <button class="nav-link flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-black/60 hover:bg-orangeSoft" data-view="orders">☷ <span>ออเดอร์วันนี้</span></button>
+          <button class="nav-link flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-black/60 hover:bg-orangeSoft" data-view="insights">◒ <span>วิเคราะห์เมนู</span></button>
+          <button id="calendarMenuButton" class="nav-link flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-black/60 hover:bg-orangeSoft" data-view="calendar">📅 <span>ปฏิทินและคาดการณ์</span></button>
+        </nav></div>
+      </div>
+      <div class="m-4 rounded-2xl bg-orangeSoft p-4"><div class="flex items-center justify-between text-sm font-semibold"><span>AI พร้อมช่วยคุณ</span><span class="h-2.5 w-2.5 rounded-full bg-green"></span></div><p class="mt-2 text-xs leading-5 text-black/55">พูดข้อมูลร้านได้เลย ระบบจะช่วยบันทึกให้</p><button id="voiceButton" class="mt-4 w-full rounded-xl bg-ink px-3 py-2 text-sm font-semibold text-white">🎙 บันทึกด้วยเสียง</button></div>
+      <div class="px-4 pb-5 text-center text-xs text-black/35">กดปุ่มลอยด้านล่างเพื่อเรียก AI ได้ทันที</div>
+    </aside>
+
+    <main class="min-w-0 flex-1">
+      <header class="flex items-center justify-between border-b border-black/10 bg-white px-5 py-4 lg:px-10">
+        <div class="flex items-center gap-3 lg:hidden"><div class="grid h-9 w-9 place-items-center rounded-xl bg-orange text-white">🍜</div><b>ZapMind</b></div>
+        <div class="hidden lg:block"><p id="todayLabel" class="text-xs text-black/45"></p><p class="font-semibold">ร้านพี่ฝน <span class="font-normal text-black/45">• มหาสารคาม</span></p></div>
+        <div class="flex items-center gap-3"><button class="rounded-xl p-2 text-lg hover:bg-black/5" aria-label="ค้นหา">⌕</button><button class="relative rounded-xl p-2 text-lg hover:bg-black/5" aria-label="การแจ้งเตือน">♧<span class="absolute right-1 top-1 h-2 w-2 rounded-full bg-orange"></span></button><div class="hidden h-8 w-px bg-black/10 sm:block"></div><div class="flex items-center gap-2"><div class="grid h-9 w-9 place-items-center rounded-full bg-orangeSoft font-bold text-orangeDark">พ</div><span class="hidden text-sm sm:block">พี่ฝน</span></div></div>
+      </header>
+      <nav class="mobile-nav flex gap-2 overflow-x-auto border-b border-black/10 bg-white px-4 py-3 lg:hidden" aria-label="เมนูหลักบนมือถือ">
+        <button class="nav-link active shrink-0 rounded-xl px-4 py-2 text-sm font-semibold" data-view="overview">🏠 ภาพรวม</button>
+        <button class="nav-link shrink-0 rounded-xl px-4 py-2 text-sm font-semibold text-black/60" data-view="inventory">📦 สต๊อก</button>
+        <button class="nav-link shrink-0 rounded-xl px-4 py-2 text-sm font-semibold text-black/60" data-view="orders">🧾 ออเดอร์</button>
+        <button class="nav-link shrink-0 rounded-xl px-4 py-2 text-sm font-semibold text-black/60" data-view="insights">📷 อ่านเมนู</button>
+        <button class="nav-link shrink-0 rounded-xl px-4 py-2 text-sm font-semibold text-black/60" data-view="calendar">📅 คาดการณ์</button>
+      </nav>
+
+      <div class="min-h-[calc(100vh-73px)] bg-[#fff7ed] px-4 py-6 pb-24 sm:px-5 lg:px-10 lg:py-9 lg:pb-24">
+        <div id="overview-view">
+        <section id="overview" class="view space-y-7">
+          <div class="flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><p class="mb-2 text-sm font-semibold text-orange">สรุปสถานการณ์ร้านวันนี้</p><h1 class="display text-4xl font-bold sm:text-5xl">สวัสดีตอนเช้า พี่ฝน</h1><p class="mt-3 text-black/55">ดูยอดขาย สต๊อก และคำแนะนำจาก AI ได้ในหน้าเดียว</p></div><button id="askAi" class="rounded-xl bg-orange px-5 py-3 text-sm font-semibold text-white shadow-card hover:bg-orangeDark">✦ ขอคำแนะนำจาก AI</button></div>
+
+          <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <article class="orange-gradient rounded-2xl p-5 text-white shadow-card">
+              <div class="flex justify-between text-sm text-white/75"><span>ยอดขายวันนี้</span><span>ข้อมูลจริง</span></div>
+              <b id="overviewSalesTotal" class="display mt-4 block text-3xl">฿0</b>
+              <button type="button" data-view="orders" class="mt-4 min-h-0 text-sm font-semibold text-white underline decoration-white/40 underline-offset-4">ดูออเดอร์วันนี้ →</button>
+            </article>
+            <article class="card-outline rounded-2xl bg-white p-5 shadow-card">
+              <div class="flex justify-between text-sm text-muted"><span>จำนวนที่ขาย</span><span class="text-orange">วันนี้</span></div>
+              <b id="overviewItemCount" class="display mt-4 block text-3xl">0</b>
+              <p class="mt-2 text-xs text-black/50">รวมทุกเมนูที่บันทึก</p>
+            </article>
+            <article class="card-outline rounded-2xl bg-white p-5 shadow-card">
+              <div class="flex justify-between text-sm text-muted"><span>รายการขาย</span><span class="text-orange">วันนี้</span></div>
+              <b id="overviewOrderCount" class="display mt-4 block text-3xl">0</b>
+              <p class="mt-2 text-xs text-black/50">ครั้งที่บันทึกการขาย</p>
+            </article>
+            <article class="soft-gradient rounded-2xl p-5 shadow-card">
+              <div class="flex justify-between text-sm"><span>เฉลี่ยต่อรายการ</span><span>ยอดขาย</span></div>
+              <b id="overviewAverageSale" class="display mt-4 block text-3xl text-orangeDark">฿0</b>
+              <button type="button" data-view="orders" class="mt-4 min-h-0 text-sm font-semibold text-orangeDark underline decoration-orange/30 underline-offset-4">เพิ่มข้อมูลการขาย →</button>
+            </article>
+          </div>
+
+          <div class="grid gap-6 xl:grid-cols-[1.35fr_1fr]">
+            <section class="card-outline rounded-2xl bg-white p-5 shadow-card sm:p-7"><div class="mb-6 flex items-center justify-between"><div><h2 class="text-lg font-bold">ยอดขายย้อนหลัง</h2><p class="text-xs text-black/45">7 วันที่ผ่านมา</p></div><select class="rounded-lg bg-black/5 px-3 py-2 text-sm"><option>ยอดขาย</option><option>จำนวนลูกค้า</option></select></div><div class="h-64"><canvas id="salesChart"></canvas></div></section>
+            <section id="forecast" class="orange-gradient rounded-2xl p-5 text-white shadow-card sm:p-7"><div class="flex items-start justify-between"><div><p class="text-xs font-semibold tracking-wide text-white/75">CAMPUS-SYNC PREDICTOR</p><h2 class="mt-2 text-xl font-bold">เตรียมร้านให้พร้อม</h2></div><span class="text-3xl">🍲</span></div><div class="my-6 rounded-xl bg-white/15 p-4"><div class="flex items-end justify-between"><span class="text-sm text-white/75">คาดการณ์ลูกค้า</span><b class="display text-3xl">+150%</b></div><div class="mt-3 h-2 rounded-full bg-white/25"><div class="h-full w-4/5 rounded-full bg-orange-200"></div></div></div><p class="text-sm leading-6 text-white/85">ศุกร์นี้สอบเสร็จวันแรก คาดว่านิสิตจะออกมาทานอาหารมากกว่าปกติ</p><div class="mt-5 flex items-center justify-between border-t border-white/20 pt-4"><span class="text-sm">แนะนำสั่งหมูเพิ่ม</span><b>30 กก.</b></div><button type="button" data-view="calendar" class="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-white px-4 py-3 text-sm font-bold text-orangeDark transition hover:bg-orange-50">ดูรายละเอียด Campus-Sync Predictor →</button></section>
+          </div>
+
+          <div class="grid gap-6 xl:grid-cols-[1fr_1.2fr]">
+            <section class="card-outline rounded-2xl bg-white p-5 shadow-card sm:p-7"><div class="mb-5 flex items-center justify-between"><h2 class="text-lg font-bold">วัตถุดิบที่ต้องเติม</h2><button class="text-sm font-semibold text-orange" data-view="inventory">ดูทั้งหมด →</button></div><div id="stockList" class="space-y-4"></div><button id="addStock" class="mt-6 w-full rounded-xl border border-dashed border-black/15 py-3 text-sm font-semibold text-black/50 hover:border-orange hover:text-orange">+ เพิ่มรายการวัตถุดิบ</button></section>
+            <section class="card-outline rounded-2xl bg-white p-5 shadow-card sm:p-7"><div class="mb-5 flex items-center justify-between"><h2 class="text-lg font-bold">🍽️ เมนูขายดีวันนี้</h2><button class="text-sm font-semibold text-orange" data-view="insights">ดูวิเคราะห์ →</button></div><div class="space-y-4"><div class="flex items-center gap-4"><div class="grid h-11 w-11 place-items-center rounded-xl bg-orangeSoft text-xl">🍳</div><div class="min-w-0 flex-1"><div class="flex justify-between text-sm font-semibold"><span>กะเพราหมูกรอบ</span><span>42 ออเดอร์</span></div><div class="mt-2 h-2 rounded-full bg-black/5"><div class="h-full w-[88%] rounded-full bg-orange"></div></div></div></div><div class="flex items-center gap-4"><div class="grid h-11 w-11 place-items-center rounded-xl bg-orange-100 text-xl">🍜</div><div class="min-w-0 flex-1"><div class="flex justify-between text-sm font-semibold"><span>ก๋วยเตี๋ยวต้มยำ</span><span>31 ออเดอร์</span></div><div class="mt-2 h-2 rounded-full bg-black/5"><div class="h-full w-[66%] rounded-full bg-orange-300"></div></div></div></div><div class="flex items-center gap-4"><div class="grid h-11 w-11 place-items-center rounded-xl bg-yellow-100 text-xl">🥤</div><div class="min-w-0 flex-1"><div class="flex justify-between text-sm font-semibold"><span>ชาไทยเย็น</span><span>24 ออเดอร์</span></div><div class="mt-2 h-2 rounded-full bg-black/5"><div class="h-full w-[51%] rounded-full bg-yellow-400"></div></div></div></div></div><div class="mt-6 rounded-xl bg-orangeSoft p-4 text-sm"><b>✦ AI Insight:</b> กะเพราหมูกรอบขายดีขึ้น 24% ลองทำเป็นเซ็ตคู่กับชาไทย</div></section>
+          </div>
+        </section>
+
+        <section id="inventory" class="view hidden space-y-6"><div><h1 class="display text-4xl font-bold">สต๊อกวัตถุดิบ</h1><p class="mt-2 text-black/55">จัดการของเข้าร้านและตรวจสอบวัตถุดิบได้ง่าย</p></div><div class="grid gap-4 md:grid-cols-3"><div class="rounded-2xl bg-white p-6 shadow-card"><p class="text-sm text-black/50">วัตถุดิบทั้งหมด</p><b class="display mt-3 block text-4xl">38</b><span class="text-sm text-black/45">รายการ</span></div><div class="soft-gradient rounded-2xl p-6 shadow-card"><p class="text-sm">ต้องเติมวันนี้</p><b class="display mt-3 block text-4xl text-orangeDark">6</b><span class="text-sm">รายการ</span></div><div class="orange-gradient rounded-2xl p-6 text-white shadow-card"><p class="text-sm text-white/75">ใกล้หมดอายุ</p><b class="display mt-3 block text-4xl">2</b><span class="text-sm text-white/75">รายการ</span></div></div><div class="rounded-2xl bg-white p-6 shadow-card"><div class="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><h2 class="text-xl font-bold">รายการวัตถุดิบ</h2><button id="voiceInventory" class="rounded-xl bg-orange px-4 py-2 text-sm font-semibold text-white">🎙 บันทึกด้วยเสียง</button></div><div id="inventoryTable" class="divide-y divide-black/10"></div></div></section>
+        <section id="orders" class="view hidden space-y-6">
+          <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <h1 class="display text-4xl font-bold">ออเดอร์วันนี้</h1>
+              <p class="mt-2 text-black/55">บันทึกเมนูที่ขาย เพื่อนำไปคำนวณยอดขายและกำไรขาดทุน</p>
+            </div>
+            <button id="openSaleForm" class="rounded-xl bg-orange px-5 py-3 font-semibold text-white hover:bg-orangeDark">+ เพิ่มข้อมูลการขาย</button>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-3">
+            <article class="orange-gradient rounded-2xl p-5 text-white shadow-card">
+              <p class="text-sm text-white/75">ยอดขายวันนี้</p>
+              <b id="todaySalesTotal" class="display mt-3 block text-3xl">฿0</b>
+            </article>
+            <article class="rounded-2xl bg-white p-5 shadow-card">
+              <p class="text-sm text-black/50">จำนวนที่ขาย</p>
+              <b id="todayItemCount" class="display mt-3 block text-3xl">0</b>
+              <span class="text-sm text-black/45">ชิ้น</span>
+            </article>
+            <article class="soft-gradient rounded-2xl p-5 shadow-card">
+              <p class="text-sm">รายการขาย</p>
+              <b id="todayOrderSummary" class="display mt-3 block text-3xl text-orangeDark">0</b>
+              <span class="text-sm">รายการ</span>
+            </article>
+          </div>
+
+          <form id="saleForm" class="rounded-2xl border border-orange/20 bg-white p-5 shadow-card sm:p-6">
+            <div class="mb-5 flex items-center justify-between">
+              <div>
+                <h2 class="text-xl font-bold">เพิ่มข้อมูลการขาย</h2>
+                <p class="mt-1 text-sm text-black/50">เลือกเมนู ระบุจำนวน และตรวจสอบราคาขาย</p>
+              </div>
+              <button id="closeSaleForm" type="button" class="rounded-xl bg-black/5 px-3 text-xl" aria-label="ปิดแบบฟอร์ม">×</button>
+            </div>
+            <div class="grid gap-4 md:grid-cols-3">
+              <label class="text-sm font-semibold">
+                เมนูที่ขาย
+                <select id="saleMenuName" required class="mt-2 min-h-12 w-full rounded-xl border border-black/15 bg-white px-4 font-normal outline-none focus:border-orange">
+                  <option value="">กำลังโหลดข้อมูลเมนู...</option>
+                </select>
+                <span id="saleMenuHint" class="mt-1 block text-xs font-normal text-black/45">รายการมาจากหน้าวิเคราะห์เมนู</span>
+              </label>
+              <label class="text-sm font-semibold">
+                จำนวน
+                <input id="saleQuantity" required type="number" min="1" step="1" value="1" class="mt-2 min-h-12 w-full rounded-xl border border-black/15 px-4 font-normal outline-none focus:border-orange">
+              </label>
+              <label class="text-sm font-semibold">
+                ราคาขายต่อหน่วย (บาท)
+                <input id="saleUnitPrice" required type="number" min="0" step="0.01" placeholder="0.00" class="mt-2 min-h-12 w-full rounded-xl border border-black/15 px-4 font-normal outline-none focus:border-orange">
+              </label>
+            </div>
+            <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-end">
+              <button id="cancelSaleForm" type="button" class="rounded-xl bg-black/5 px-5 py-3 font-semibold">ยกเลิก</button>
+              <button id="saveSaleButton" type="submit" class="rounded-xl bg-ink px-5 py-3 font-semibold text-white hover:bg-orangeDark">บันทึกการขาย</button>
+            </div>
+          </form>
+
+          <div id="saleError" class="hidden rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"></div>
+          <div class="rounded-2xl bg-white p-5 shadow-card sm:p-6">
+            <div class="mb-5 flex items-center justify-between gap-3">
+              <h2 class="text-xl font-bold">รายการขายวันนี้</h2>
+              <span id="todayOrderCount" class="rounded-full bg-orangeSoft px-3 py-1 text-sm font-semibold text-orangeDark">0 รายการ</span>
+            </div>
+            <div class="space-y-3" id="orderList"></div>
+          </div>
+        </section>
+        <section id="insights" class="view hidden space-y-6">
+          <div>
+            <p class="mb-2 text-sm font-semibold text-orange">ผู้ช่วยอ่านเมนูด้วย AI</p>
+            <h1 class="display text-3xl font-bold sm:text-4xl">ถ่ายหรือเลือกรูปเมนู</h1>
+            <p class="mt-2 max-w-2xl leading-7 text-black/60">ระบบจะอ่านชื่อเมนู ราคา และแยกหมวดหมู่ให้อัตโนมัติ ช่วยลดเวลาพิมพ์ข้อมูลด้วยตนเอง</p>
+          </div>
+
+          <details id="menuUploadDetails" class="group rounded-2xl border border-orange/20 bg-white shadow-card" open>
+            <summary class="flex min-h-14 cursor-pointer items-center justify-between gap-4 px-5 py-4 font-bold text-orangeDark sm:px-6">
+              <span>📷 เพิ่มหรือเปลี่ยนรูปเมนู</span>
+              <span class="details-arrow text-sm transition">▼</span>
+            </summary>
+            <section id="menuUploadZone" class="upload-zone border-t border-dashed border-orange/30 p-5 transition sm:p-7">
+            <div class="mb-6 grid grid-cols-3 gap-2" aria-label="ขั้นตอนเพิ่มเมนู">
+              <div class="rounded-xl bg-orangeSoft px-3 py-3 text-center text-xs font-semibold text-orangeDark sm:text-sm"><span class="mb-1 block text-lg">1</span>เลือกรูป</div>
+              <div class="rounded-xl bg-black/[.035] px-3 py-3 text-center text-xs font-semibold text-black/60 sm:text-sm"><span class="mb-1 block text-lg">2</span>ตรวจสอบ</div>
+              <div class="rounded-xl bg-black/[.035] px-3 py-3 text-center text-xs font-semibold text-black/60 sm:text-sm"><span class="mb-1 block text-lg">3</span>ให้ AI อ่าน</div>
+            </div>
+            <div class="grid items-center gap-6 md:grid-cols-[1fr_auto]">
+              <div class="flex items-start gap-4">
+                <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-orangeSoft text-2xl">📷</span>
+                <div>
+                  <h2 class="text-lg font-bold">เพิ่มรูปภาพเมนูของร้าน</h2>
+                  <p class="mt-1 text-sm leading-6 text-black/55">ถ่ายภาพใหม่หรือเลือกรูปจากเครื่อง ใช้รูปที่ตัวหนังสือชัด ไม่เอียง และมีแสงเพียงพอ</p>
+                  <p class="mt-2 text-xs text-black/40">รองรับ JPG, PNG และ WEBP ไม่เกิน 8 MB • บนคอมพิวเตอร์สามารถลากรูปมาวางที่นี่ได้</p>
+                  <p id="selectedMenuFile" class="mt-2 hidden text-sm font-semibold text-orangeDark" aria-live="polite"></p>
+                </div>
+              </div>
+              <div class="flex flex-col gap-2 sm:flex-row md:flex-col">
+                <label for="menuImageInput" class="inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl bg-orange px-5 py-3 text-center font-bold text-white transition hover:bg-orangeDark focus-within:ring-4 focus-within:ring-orange/20">
+                  📷 เลือกหรือถ่ายรูปเมนู
+                </label>
+                <input id="menuImageInput" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+                <label for="menuImageGalleryInput" class="inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-orange/30 bg-white px-5 py-3 text-center text-sm font-semibold text-orangeDark hover:bg-orangeSoft">
+                  🖼️ เลือกจากคลังรูป
+                </label>
+                <input id="menuImageGalleryInput" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp">
+                <button id="analyzeMenuButton" class="rounded-xl border border-orange/30 bg-orangeSoft px-5 py-3 text-sm font-semibold text-orangeDark hover:bg-orange-100">ใช้รูปตัวอย่างเดิม</button>
+              </div>
+            </div>
+            <div id="menuPreviewPanel" class="mt-5 border-t border-black/10 pt-5">
+              <div class="grid gap-4 sm:grid-cols-[180px_1fr] sm:items-center">
+                <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50 shadow-sm">
+                  <img id="menuUploadPreview" src="menu.jpg" alt="รูปภาพเมนูเดิมหรือรูปภาพที่เลือก" class="h-40 w-full object-cover">
+                </div>
+                <div>
+                  <b id="menuPreviewTitle">รูปภาพเมนูเดิม</b>
+                  <p id="menuPreviewHint" class="mt-1 text-sm text-black/50">นี่คือรูปภาพที่ระบบใช้อยู่ คุณสามารถวิเคราะห์รูปเดิมหรือเลือกรูปใหม่ด้านบน</p>
+                  <button id="uploadMenuButton" class="mt-4 hidden w-full rounded-xl bg-ink px-5 py-3 font-bold text-white hover:bg-orangeDark sm:w-auto">✨ วิเคราะห์และนำข้อมูลเข้า</button>
+                </div>
+              </div>
+            </div>
+            </section>
+          </details>
+
+          <div id="menuAnalysisLoading" class="hidden rounded-2xl border border-orange/20 bg-white p-10 text-center shadow-card">
+            <div class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-orange/20 border-t-orange"></div>
+            <p class="mt-4 font-semibold">AI กำลังอ่านรายการอาหารจากรูปภาพ...</p>
+            <p class="mt-1 text-sm text-black/50">อาจใช้เวลาสักครู่</p>
+          </div>
+
+          <div id="menuAnalysisError" class="hidden rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700"></div>
+
+          <div id="menuAnalysisResult" class="hidden space-y-5">
+            <section class="overflow-hidden rounded-2xl border border-orange/15 bg-white shadow-card">
+              <div class="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold uppercase tracking-wider text-orange">ผลการอ่านเมนู</p>
+                  <h2 id="menuRestaurantName" class="mt-1 truncate text-2xl font-bold text-ink">-</h2>
+                  <p id="menuSummary" class="mt-1 line-clamp-1 text-sm text-black/50"></p>
+                </div>
+                <div class="grid shrink-0 grid-cols-2 divide-x divide-orange/15 rounded-xl bg-orangeSoft px-2 py-3 text-center">
+                  <div class="min-w-24 px-4">
+                    <b id="menuCount" class="display block text-2xl text-orangeDark">0</b>
+                    <span class="text-xs text-black/55">เมนู</span>
+                  </div>
+                  <div class="min-w-24 px-4">
+                    <b id="menuCategoryCount" class="display block text-2xl text-orangeDark">0</b>
+                    <span class="text-xs text-black/55">หมวดหมู่</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div id="menuCategories" class="grid min-w-0 content-start gap-5 lg:grid-cols-2"></div>
+          </div>
+        </section>
+
+        </div>
+        <div id="calendar-view" class="hidden" aria-live="polite">
+          <iframe
+            id="calendarFrame"
+            title="Campus-Sync Predictor"
+            src="about:blank"
+            data-src="calendar_predic.html?embedded=1"
+            class="h-[calc(100vh-130px)] min-h-[720px] w-full rounded-2xl border-0 bg-white shadow-card"
+          ></iframe>
+        </div>
+      </div>
+    </main>
+  </div>
+  <button id="quickAi" class="ai-fab flex items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-left text-white shadow-card transition hover:-translate-y-1 hover:bg-orangeDark" aria-label="เปิดผู้ช่วย AI">
+    <span class="grid h-10 w-10 place-items-center rounded-xl bg-orange text-xl">🎙</span>
+    <span><b class="block text-sm">AI พร้อมช่วยคุณ</b><small class="text-xs text-white/70">แตะเพื่อพูดข้อมูลร้าน</small></span>
+  </button>
+  <div id="toast" class="fixed bottom-24 left-1/2 hidden -translate-x-1/2 rounded-xl bg-ink px-5 py-3 text-sm text-white shadow-card"></div>
+  <script src="app.js?v=20260813-8"></script>
+</body>
+</html>
